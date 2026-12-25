@@ -1,13 +1,27 @@
-# Environment files
+# Secrets and machine-local environment
 .env
-.env.local
-*.env
-
-# PDF files
-*.pdf
-
-# Markdown files
+.env.*
+!.env.example
+!frontend/.env.example
 *.md
+!README.md
+!SECURITY.md
+!docs/
+!docs/**/*.md
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Source documents and generated corpus state
+*.pdf
+temp_*/
+temp_*
+private/
+data/*
+!data/.gitkeep
 
 # Python
 __pycache__/
@@ -15,6 +29,7 @@ __pycache__/
 *$py.class
 *.so
 .Python
+.venv/
 env/
 venv/
 ENV/
@@ -46,7 +61,22 @@ Thumbs.db
 
 # Virtual environments
 nalpamaradi-rag-env/
+nalpamaradi_rag_env/
 
-# Cache
+# Cache and logs
 .cache/
 *.cache
+*.pickle
+*.pkl
+*.sqlite3
+*.log
+coverage.xml
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts

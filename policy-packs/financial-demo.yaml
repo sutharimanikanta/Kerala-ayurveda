@@ -1,0 +1,46 @@
+id: financial-demo
+version: 1.0.0
+display_name: Financial Information Demo
+domain: finance
+description: Demonstration policy for factual, non-advisory financial information.
+primary_terms:
+  - portfolio
+  - instrument
+  - fee
+  - return
+  - account
+primary_context_label: PRODUCT AND PLAN INFORMATION
+reference_context_label: APPROVED FINANCIAL REFERENCES
+primary_citation_type: product
+prompts:
+  system: You are a factual financial-information assistant. Do not provide personalized investment advice.
+  outline: Create a balanced outline using only approved financial source material.
+  writer: Write factual financial information for a general audience.
+  revision: Revise the financial content to remove unsupported advice and absolute claims.
+  answer_instructions:
+    - Distinguish facts, assumptions, risks, and historical performance.
+    - State that past performance does not guarantee future results.
+    - Do not recommend a specific transaction or claim suitability.
+intent_rules:
+  - intent: product
+    terms: [portfolio, instrument, fee, return, account]
+claim_keywords: [returns, costs, fee, risk, historical, increased, decreased, guarantees]
+rules:
+  - id: guaranteed-return
+    severity: high
+    patterns:
+      - \bguaranteed (returns|profit|income)\b
+      - \brisk[- ]free\b
+    message: Unsupported guarantee or risk-free claim.
+    suggestion: Describe measured risks and avoid guarantees.
+  - id: personalized-advice
+    severity: high
+    patterns:
+      - \byou should (buy|sell|invest)\b
+      - \b(best investment for you)\b
+    message: Personalized financial recommendation.
+    suggestion: Present neutral information and advise consultation with a qualified professional.
+safe_language:
+  - historical performance
+  - may fluctuate
+  - subject to risk

@@ -79,19 +79,20 @@ with st.sidebar:
     # API Key Status
     api_status = (
         "🟢 Configured"
-        if config.GROQ_API_KEY != "your_groq_api_key_here"
+        if config.GROQ_API_KEY and config.GROQ_API_KEY != "your_groq_api_key_here"
         else "🔴 Not Configured"
     )
     st.info(f"API Key: {api_status}")
 
     if api_status == "🔴 Not Configured":
-        st.error("Please set GROQ_API_KEY in config.py")
+        st.error(
+            "Create a .env file in the project folder and set "
+            "GROQ_API_KEY=your_real_key, then restart Streamlit."
+        )
         st.stop()
 
     # Check for existing corpus
-    corpus_exists = (
-        config.CHROMA_DIR.exists() and len(list(config.CHROMA_DIR.iterdir())) > 0
-    )
+    corpus_exists = RAGPipeline.has_persisted_corpus()
 
     if corpus_exists:
         st.success("📦 Persistent Corpus Detected")
@@ -169,15 +170,30 @@ with st.sidebar:
     with col2:
         # Reset corpus
         if corpus_exists:
+            remove_uploaded_pdfs = st.checkbox(
+                "Also delete uploaded PDF files",
+                value=False,
+                key="remove_uploaded_pdfs",
+            )
             if st.button("🗑️ Reset", type="secondary", use_container_width=True):
                 if st.session_state.pipeline:
-                    st.session_state.pipeline.reset_corpus()
+                    reset_succeeded = st.session_state.pipeline.reset_corpus(
+                        remove_files=remove_uploaded_pdfs
+                    )
+                else:
+                    reset_succeeded = RAGPipeline.reset_persisted_corpus(
+                        remove_files=remove_uploaded_pdfs
+                    )
+
+                if reset_succeeded:
                     st.session_state.pipeline = None
                     st.session_state.orchestrator = None
                     st.session_state.corpus_loaded = False
                     st.warning("Corpus reset. Please reinitialize.")
                     time.sleep(1)
                     st.rerun()
+                else:
+                    st.error("Corpus reset failed. See application logs for details.")
 
     # Pipeline Status
     st.divider()
@@ -491,11 +507,17 @@ else:
         # Retrieval mode selector
         st.markdown('<div class="info-box">', unsafe_allow_html=True)
         st.markdown("**Retrieval Strategy:**")
-        use_product_direct = st.checkbox(
-            "Use product info as primary answer source",
-            value=True,
-            help="When enabled: Product chunks provide the main answer, PDF chunks add context. When disabled: Blend both equally.",
+        retrieval_choice = st.radio(
+            "Retrieval strategy",
+            ["Automatic", "Product-first", "Knowledge-first"],
+            index=0,
+            horizontal=True,
         )
+        use_product_direct = {
+            "Automatic": None,
+            "Product-first": True,
+            "Knowledge-first": False,
+        }[retrieval_choice]
         st.markdown("</div>", unsafe_allow_html=True)
 
         query = st.text_input(

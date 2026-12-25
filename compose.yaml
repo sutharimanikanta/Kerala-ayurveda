@@ -1,0 +1,30 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_API_BASE_URL: ""
+    image: compliance-rag:local
+    env_file:
+      - .env
+    environment:
+      PORT: "7860"
+      DATA_DIR: /data
+      HF_HOME: /data/.cache/huggingface
+      XDG_CACHE_HOME: /data/.cache
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:7860}
+      ENABLE_DOCUMENT_UPLOAD: ${ENABLE_DOCUMENT_UPLOAD:-false}
+    ports:
+      - "7860:7860"
+    volumes:
+      - rag-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:7860/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+
+volumes:
+  rag-data:

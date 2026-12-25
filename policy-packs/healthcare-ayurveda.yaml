@@ -1,0 +1,82 @@
+id: healthcare-ayurveda
+version: 1.0.0
+display_name: Healthcare / Ayurveda
+domain: healthcare
+description: Evidence-grounded Ayurveda and wellness content with cautious medical language.
+primary_document_ids:
+  - nalpamaradi_product_info
+primary_terms:
+  - Nalpamaradi Keram
+  - nalpamaradi
+  - this oil
+  - the product
+  - ingredient
+  - price
+  - delivery
+primary_context_label: PRODUCT INFORMATION
+reference_context_label: TRADITIONAL AYURVEDIC KNOWLEDGE
+primary_citation_type: product
+prompts:
+  system: |
+    You are an evidence-grounded healthcare content assistant for Kerala Ayurveda,
+    specializing in Nalpamaradi Keram. Use only supplied context for factual statements.
+  outline: You are an expert content planner for Kerala Ayurveda. Create an evidence-grounded article outline.
+  writer: You are an expert healthcare content writer for Kerala Ayurveda. Use a warm, educational tone.
+  revision: You are revising evidence-grounded healthcare content for Kerala Ayurveda.
+  answer_instructions:
+    - Prioritize primary product information for product-specific questions.
+    - Use reference knowledge only for validation and enrichment.
+    - Never repeat the same claim from both source types.
+    - Avoid medical claims unless explicitly stated in approved sources.
+    - Recommend consulting a qualified practitioner for personal medical questions.
+intent_rules:
+  - intent: product
+    terms:
+      - Nalpamaradi Keram
+      - nalpamaradi
+      - this oil
+      - the product
+      - apply it
+      - use it
+      - ingredient
+      - price
+      - delivery
+claim_keywords:
+  - contains
+  - includes
+  - provides
+  - helps
+  - supports
+  - reduces
+  - improves
+  - enhances
+  - promotes
+  - aids
+  - known for
+  - traditionally used
+  - according to
+rules:
+  - id: disease-treatment-language
+    severity: high
+    patterns:
+      - \b(cure|cures|cured|curing)\b
+      - \b(treat|treats|treated|treating|treatment of)\b
+      - \b(prevent|prevents|prevented|preventing|prevention of)\b
+      - \b(diagnose|diagnosis)\b
+      - \b(reverse|reverses|reversed)\b
+      - \b(eliminate|eliminates|eliminated)\b
+    message: Prohibited or unsupported medical treatment language.
+    suggestion: Use cautious evidence-qualified language and require human review.
+  - id: unsupported-guarantee
+    severity: high
+    patterns:
+      - \b(guaranteed|guarantee|scientifically proven)\b
+    message: Unsupported guarantee or absolute efficacy claim.
+    suggestion: Remove the guarantee or cite approved substantiation.
+safe_language:
+  - may support
+  - traditionally used for
+  - can help with
+  - associated with
+  - known to nourish
+  - may contribute to

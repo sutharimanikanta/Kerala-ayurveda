@@ -1,5 +1,71 @@
 Optimizing tool selection...I'll explore this project thoroughly to give you a complete interview-style explanation using the STAR method.    
 
+# HOW TO USE THIS APPLICATION
+
+## Quick start (Windows)
+
+1. Open PowerShell in the project folder.
+2. Create and activate a virtual environment:
+
+   ```
+   py -3.10 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Install the dependencies:
+
+   ```
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+
+4. Set the Groq API key in the same PowerShell window:
+
+   ```
+   $env:GROQ_API_KEY = "your_groq_api_key_here"
+   ```
+
+5. Start the application:
+
+   ```
+   python -m streamlit run app.py
+   ```
+
+6. Open `http://localhost:8501` if the browser does not open automatically.
+
+## Initialize the knowledge base
+
+- If the sidebar shows **Persistent Corpus Detected**, click **Load Existing
+  Corpus**.
+- On a fresh installation, upload one or more Ayurvedic PDF references and
+  click **Initialize**.
+- To add references later, upload PDFs and click **Add PDFs**.
+- Use **Reset** only when you deliberately want to rebuild the indexed corpus.
+
+## Ask a question
+
+1. Open the **Question & Answer** tab.
+2. Keep **Use product info as primary answer source** enabled for questions
+   about Nalpamaradi Keram.
+3. Enter the question and click **Search**.
+4. Review the answer, citations, and retrieved context.
+
+## Generate content
+
+1. Open the **Content Generation** tab.
+2. Enter a content brief, audience, tone, and target word count.
+3. Click **Run Complete Workflow**.
+4. Review the execution trace, final draft, citations, and editor notes.
+5. Export the approved draft with **Download Markdown** or **Download JSON**.
+
+Treat generated content as a draft for human review. It is not a replacement
+for medical advice or the publication approval process.
+
+For complete setup, troubleshooting, data locations, and architecture details,
+see `README.md`.
+
+---
+
 Read [](file:///d%3A/Download1/kerala_ayurveda_content_pack_v1/app.py#1-1), lines 1 to 80
 
 Read [](file:///d%3A/Download1/kerala_ayurveda_content_pack_v1/requirements.txt)

@@ -1,0 +1,45 @@
+id: legal-demo
+version: 1.0.0
+display_name: Legal Information Demo
+domain: legal
+description: Demonstration policy for general legal information without legal advice.
+primary_terms:
+  - agreement
+  - policy
+  - jurisdiction
+  - contract
+  - regulation
+primary_context_label: PRIMARY DOCUMENTS
+reference_context_label: LEGAL REFERENCES
+primary_citation_type: primary
+prompts:
+  system: You provide general legal information, not legal advice, from approved documents.
+  outline: Create a neutral legal-information outline from the supplied corpus.
+  writer: Write precise general legal information with jurisdiction and source qualifiers.
+  revision: Revise the legal-information draft to remove unsupported conclusions.
+  answer_instructions:
+    - Distinguish document text from interpretation.
+    - Identify jurisdiction and effective dates when available.
+    - Do not determine a user's legal rights or recommend legal action.
+intent_rules:
+  - intent: product
+    terms: [agreement, policy, jurisdiction, contract, regulation]
+claim_keywords: [requires, prohibits, permits, effective, liability, enforceable, lawful]
+rules:
+  - id: legal-determination
+    severity: high
+    patterns:
+      - \byou (will|must) win\b
+      - \bguaranteed (outcome|result)\b
+    message: Unsupported legal outcome claim.
+    suggestion: Present conditional information and require attorney review.
+  - id: individualized-advice
+    severity: high
+    patterns:
+      - \byou should (sue|file|sign)\b
+    message: Individualized legal recommendation.
+    suggestion: Provide neutral options and recommend qualified counsel.
+safe_language:
+  - based on the supplied document
+  - may depend on jurisdiction
+  - consult qualified counsel
