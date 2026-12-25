@@ -120,6 +120,36 @@ npm run dev
 Set `VITE_API_BASE_URL=http://localhost:8000` only for separate local Vite
 development. Leave it blank when FastAPI serves the built frontend.
 
+## Free public portfolio demo
+
+The repository includes a static, replay-only build for GitHub Pages:
+
+```powershell
+cd frontend
+npm ci
+npm run build:demo
+```
+
+This build:
+
+- requires no backend, API key, admin token, Docker, or paid hosting;
+- uses sanitized cached question/content examples and execution traces;
+- does not expose Admin login, PDF upload, corpus reset, or live API calls;
+- keeps the complete local application unchanged for developers.
+
+The workflow at `.github/workflows/deploy-demo.yml` publishes the static demo
+automatically on pushes to `main`.
+
+Expected URL:
+
+```text
+https://sutharimanikanta.github.io/Kerala-ayurveda/
+```
+
+In repository **Settings > Pages**, select **GitHub Actions** as the build
+source. After the first deployment, the Pages URL appears in the workflow's
+deployment summary.
+
 ## Hugging Face Spaces
 
 This repository is prepared for a **Docker SDK** Space on port 7860.

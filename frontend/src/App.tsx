@@ -41,14 +41,13 @@ function policyInstructions(policyId: string) {
     return "Use neutral financial language. Distinguish facts, assumptions, risks, and historical performance. Do not provide personalized investment advice.";
   }
 
-  function hasDefaultCorpus(policyId: string) {
-    return policyId === "healthcare-ayurveda";
-  }
   if (policyId === "legal-demo") {
     return "Distinguish source text from interpretation. Identify jurisdiction and dates when available. Provide general information, not individualized legal advice.";
   }
   return "Use concise, evidence-qualified language. Prioritize approved product information and keep practical guidance easy to scan.";
 }
+
+const demoOnly = import.meta.env.VITE_DEMO_ONLY === "true";
 
 function hasDefaultCorpus(policyId: string) {
   return policyId === "healthcare-ayurveda";
@@ -364,7 +363,7 @@ export function App() {
       persistent: false,
     });
     setView("playground");
-    setDemo(false);
+    setDemo(demoOnly);
     setEntryStage("notice");
   }
 
@@ -412,20 +411,20 @@ export function App() {
               <div><span>03</span><p>Visible retrieval, latency, flags, and retries</p></div>
             </div>
             <div className="corpus-guidance">
-              <strong>Current knowledge availability</strong>
-              <p>
-                This installation includes the verified Ayurvedic-context corpus.
-                Financial and Legal policy packs require an Admin to upload their
-                corresponding domain documents before they can provide meaningful answers.
-              </p>
+              <strong>{demoOnly ? "What this public demo shows" : "Current knowledge availability"}</strong>
+              <p>{demoOnly
+                ? "The public site replays sanitized example outputs and traces. It does not contact a backend, use credentials, or expose the private corpus."
+                : "This installation includes the verified Ayurvedic-context corpus. Financial and Legal policy packs require an Admin to upload their corresponding domain documents before they can provide meaningful answers."}</p>
             </div>
           </div>
 
           <div className="access-card">
             <div className="access-card-heading">
               <span className="section-number">ACCESS</span>
-              <h2>Choose how to continue</h2>
-              <p>Guest access never grants document or maintenance permissions.</p>
+            <h2>{demoOnly ? "Explore the public demo" : "Choose how to continue"}</h2>
+            <p>{demoOnly
+              ? "This static portfolio demo uses sanitized cached traces and requires no backend, credentials, or paid infrastructure."
+              : "Guest access never grants document or maintenance permissions."}</p>
             </div>
 
             <div className="access-option guest-option">
@@ -439,9 +438,9 @@ export function App() {
               </button>
             </div>
 
-            <div className="access-divider"><span>or</span></div>
+            {!demoOnly && <div className="access-divider"><span>or</span></div>}
 
-            <div className="access-option">
+            {!demoOnly && <div className="access-option">
               <span className="role-label">ADMINISTRATION</span>
               <h3>Admin access</h3>
               <p>Use the configured admin token to manage the knowledge corpus.</p>
@@ -471,11 +470,13 @@ export function App() {
               >
                 {authLoading ? "Verifying access…" : "Continue as Admin"}
               </button>
-            </div>
+            </div>}
           </div>
         </section>
         <footer className="entry-footer">
-          <span>Tokens remain in page memory and are never saved by the frontend.</span>
+          <span>{demoOnly
+            ? "No API keys, tokens, uploaded files, or live infrastructure are used."
+            : "Tokens remain in page memory and are never saved by the frontend."}</span>
           <span>Generated content requires human review.</span>
         </footer>
       </main>
@@ -490,7 +491,7 @@ export function App() {
             <span className="brand-mark">V</span>
             <div>
               <strong>Verity RAG</strong>
-              <span>{accessRole === "admin" ? "Admin session" : "Guest session"}</span>
+              <span>{demoOnly ? "Public portfolio demo" : accessRole === "admin" ? "Admin session" : "Guest session"}</span>
             </div>
           </div>
           <div className="entry-actions">
@@ -502,14 +503,14 @@ export function App() {
         <section className="notice-layout">
           <div className="notice-hero">
             <span className={`session-badge session-badge--${accessRole}`}>
-              {accessRole === "admin" ? "ADMIN ACCESS" : "GUEST ACCESS"}
+              {demoOnly ? "PUBLIC DEMO" : accessRole === "admin" ? "ADMIN ACCESS" : "GUEST ACCESS"}
             </span>
             <p className="eyebrow">GETTING STARTED</p>
             <h1>Your evidence workspace is ready.</h1>
             <p>
-              Use approved knowledge to answer questions or generate structured
-              content, then review the sources and pipeline trace before relying
-              on the result.
+              {demoOnly
+                ? "Explore cached question and content-generation examples, then inspect the synthetic sources and execution trace."
+                : "Use approved knowledge to answer questions or generate structured content, then review the sources and pipeline trace before relying on the result."}
             </p>
             <button className="primary-button enter-button" onClick={() => setEntryStage("app")}>
               Enter Application <span aria-hidden="true">→</span>
@@ -537,19 +538,19 @@ export function App() {
           <div className="availability-notice">
             <div>
               <span className="role-label">GUEST</span>
-              <p>Explore and use the knowledge currently available to the application.</p>
+              <p>{demoOnly ? "Explore sanitized replay examples without credentials." : "Explore and use the knowledge currently available to the application."}</p>
             </div>
             <div>
               <span className="role-label">ADMIN</span>
-              <p>Upload PDFs and manage the persistent knowledge corpus.</p>
+              <p>{demoOnly ? "Unavailable in the public static demo." : "Upload PDFs and manage the persistent knowledge corpus."}</p>
             </div>
             <div>
               <span className="role-label">AYURVEDIC CONTEXT</span>
-              <p>Available in this installation and used by the Healthcare / Ayurveda policy.</p>
+              <p>{demoOnly ? "Shown with synthetic approved-source examples." : "Available in this installation and used by the Healthcare / Ayurveda policy."}</p>
             </div>
             <div>
               <span className="role-label">OTHER POLICIES</span>
-              <p>Require an Admin to upload the relevant domain-specific documents first.</p>
+              <p>{demoOnly ? "Shown as replay examples only; live use needs domain documents." : "Require an Admin to upload the relevant domain-specific documents first."}</p>
             </div>
           </div>
 
@@ -578,14 +579,14 @@ export function App() {
         </div>
         <div className="topbar-controls">
           <span className={`session-badge session-badge--${accessRole}`}>
-            {accessRole === "admin" ? "ADMIN ACCESS" : "GUEST ACCESS"}
+            {demoOnly ? "PUBLIC DEMO" : accessRole === "admin" ? "ADMIN ACCESS" : "GUEST ACCESS"}
           </span>
           {renderThemeToggle()}
           <div className={`connection ${demo ? "connection--demo" : ready ? "connection--live" : "connection--offline"}`}>
             <span />
-            {demo ? "Replay mode" : ready ? "API ready" : "API unavailable"}
+            {demoOnly ? "Static demo" : demo ? "Replay mode" : ready ? "API ready" : "API unavailable"}
           </div>
-          <label className="toggle">
+          {!demoOnly && <label className="toggle">
             <span>Demo</span>
             <input
               type="checkbox"
@@ -596,7 +597,7 @@ export function App() {
               }}
             />
             <span className="toggle-track" />
-          </label>
+          </label>}
         </div>
       </header>
 
@@ -611,7 +612,7 @@ export function App() {
           </button>}
           <div className="sidebar-separator" />
           <p className="sidebar-label">RUNTIME</p>
-          <div className="runtime-row"><span>Mode</span><strong>{demo ? "Replay" : "Live"}</strong></div>
+          <div className="runtime-row"><span>Mode</span><strong>{demoOnly ? "Static" : demo ? "Replay" : "Live"}</strong></div>
           <div className="runtime-row"><span>Policy</span><strong>{activePolicy?.domain}</strong></div>
           <div className="runtime-row"><span>Index</span><strong>{accessRole === "admin" ? corpus.total_chunks : "Read-only"}</strong></div>
         </aside>
@@ -625,7 +626,7 @@ export function App() {
                 ? "Inspect retrieval, source grounding, policy checks, retries, and latency in one execution."
                 : "Upload approved PDFs, inspect persistent index health, and rebuild only when required."}</p>
             </div>
-            <span className="environment-badge">{demo ? "SANITIZED REPLAY" : "LIVE ENVIRONMENT"}</span>
+            <span className="environment-badge">{demoOnly ? "PUBLIC STATIC DEMO" : demo ? "SANITIZED REPLAY" : "LIVE ENVIRONMENT"}</span>
           </section>
 
       {view === "playground" || accessRole === "guest" ? <section className="workspace">
@@ -635,7 +636,7 @@ export function App() {
               <span className="section-number">01</span>
               <h2>Run workflow</h2>
             </div>
-            <span className="status-pill">{demo ? "Cached trace" : "Live request"}</span>
+            <span className="status-pill">{demoOnly ? "Cached showcase" : demo ? "Cached trace" : "Live request"}</span>
           </div>
 
           <div className="segmented">
@@ -709,7 +710,7 @@ export function App() {
             disabled={!prompt.trim() || loading || (!demo && !ready)}
             onClick={() => void submit()}
           >
-            {loading ? "Running pipeline…" : demo ? "Replay execution" : "Run live pipeline"}
+            {loading ? "Running showcase…" : demoOnly ? "Run public demo" : demo ? "Replay execution" : "Run live pipeline"}
             <span aria-hidden="true">→</span>
           </button>
 
@@ -932,8 +933,10 @@ export function App() {
       </div>
 
       <footer>
-        <span>Replay data is synthetic and sanitized.</span>
-        <span>Generated content requires human review.</span>
+        <span>{demoOnly
+          ? "Public showcase only: synthetic replay data, no backend or credentials."
+          : "Replay data is synthetic and sanitized."}</span>
+        <span>Run the full repository locally for live RAG, uploads, and corpus management.</span>
       </footer>
     </main>
   );
