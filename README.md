@@ -230,3 +230,136 @@ docker compose config --quiet
 
 Generated content is for human review and is not a substitute for medical,
 legal, or financial advice.
+
+## Technical Project Knowledge
+
+### Q1. Architecture & Workflow
+
+The project is a policy-aware RAG and content-generation application. The
+FastAPI entry point is `api_main.py`, which exports the `app` created in
+`compliance_rag/api/app.py`. The React/Vite frontend calls the `/v1/*` API
+routes, while the FastAPI service owns corpus access, policy selection,
+retrieval and workflow orchestration.
+
+At startup, `create_app()` builds a runtime, validates configuration and
+selects a `RAGPipeline` implementation. `RAGPipeline.__init__()` in
+`compliance_rag/rag_pipeline.py` initializes ChromaDB persistence, loads or
+creates the collection, restores processed-document metadata, adds built-in
+product knowledge, processes supplied PDFs, builds a BM25 index and prepares
+the embedding model lazily. Important API entry routes include
+`/v1/query`, `/v1/generate`, `/v1/documents`, `/v1/corpus/reset`,
+`/v1/policy-packs`, and the live/ready health endpoints.
+
+For a query, `POST /v1/query` resolves the requested policy pack, creates a
+policy-scoped pipeline, and calls `MainOrchestrator.execute_workflow()` with
+question-answering mode. `RAGPipeline.answer_query()` retrieves product and
+reference chunks, combines lexical and semantic scores and sends the grounded
+context to Groq. For content generation, `POST /v1/generate` uses
+`MainOrchestrator` to run `OutlineAgent`, `WriterAgent`, `FactCheckerAgent`,
+and `FinalizationAgent`, with bounded revision retries for blocking issues.
+
+### Q2. Technical Decisions
+
+ChromaDB is used for persistent semantic storage, while BM25 provides lexical
+retrieval; `RAGPipeline.hybrid_retrieve()` combines both instead of relying on
+one retrieval method. Sentence Transformers generate embeddings lazily, and
+cosine similarity ranks semantic results. The hybrid approach is a practical
+trade-off: semantic search handles paraphrases, while BM25 preserves exact
+terms and domain vocabulary.
+
+FastAPI is used for typed Pydantic API contracts, background thread execution
+and request-level validation. React/Vite provides the browser interface and
+can be served by FastAPI from the same container, reducing deployment
+complexity. Policy packs are YAML files loaded and validated with Pydantic
+through `PolicyRegistry` in `compliance_rag/policies.py`. This separates
+domain rules and prompts from application code.
+
+Groq is the configured LLM provider, but the implementation does not bundle
+or claim a model fine-tuning step. PDF ingestion uses PyPDF2 with Tesseract OCR
+fallback for image-based pages. ChromaDB, processed-document metadata and PDFs
+are persisted under `/data` in the container, while one Uvicorn worker and an
+asyncio corpus lock are used to avoid unsafe concurrent embedded Chroma
+updates.
+
+### Q3. Core Implementation & Engineering
+
+`PDFProcessor.extract_pages()` processes PDFs page by page and continues after
+individual page failures. It normalizes text, supports OCR fallback and creates
+page-aware chunks without crossing page boundaries. Page metadata, language and
+OCR origin are retained by `create_chunks()`.
+
+In `RAGPipeline`, `_get_file_hash()` calculates SHA-256 hashes to avoid
+re-processing unchanged documents. `_process_pdfs()` checks processed metadata
+before extraction and replaces changed document chunks in ChromaDB. The corpus
+stores product knowledge and uploaded/reference documents separately using
+corpus-type metadata, enabling product-first or balanced retrieval.
+
+`RAGPipeline.for_policy()` creates a policy-scoped pipeline, and
+`PolicyRegistry.detect_intent()` identifies the request intent from validated
+policy rules. `RAGPipeline.build_prompt()` separates product and reference
+contexts and labels them with policy-specific citation types. Citation
+extraction in the RAG or agent classes is used to expose source labels in the
+answer or final content.
+
+The multi-agent generation flow is implemented by `MainOrchestrator` in
+`compliance_rag/orchestrator.py`. `OutlineAgent.generate_outline()` creates a
+structured outline, `WriterAgent.generate_draft()` retrieves context for each
+section, `FactCheckerAgent.check_draft()` identifies blocking issues, and
+`FinalizationAgent.finalize()` prepares the final review-ready result.
+`MainOrchestrator._generate_draft_with_retries()` repeats the write/check/revise
+cycle until blocking issues are resolved or `MAX_RETRIES` is reached.
+
+Document management routes in `compliance_rag/api/app.py` validate PDF
+signatures and maximum upload size, require `X-Admin-Token` when enabled, and
+remove uploaded files if ingestion fails. Request middleware records request
+IDs, durations and failures for traceability.
+
+### Q4. Challenges & Debugging
+
+The implementation explicitly handles page-level PDF failures, short-text OCR
+fallback, persisted-corpus restoration, duplicate PDF ingestion, changed PDF
+hashes and invalid or failed document ingestion. `PDFProcessor.extract_pages()`
+continues after a broken page instead of failing the complete document.
+
+The API uses liveness and readiness endpoints: live reports process availability,
+while ready fails closed if runtime initialization or corpus setup is not
+complete. Request paths convert expected validation/runtime failures into
+structured HTTP responses and use timeouts for RAG and generation workflows.
+
+Known or source-visible limitations include:
+
+- OCR quality depends on Tesseract and PDF rendering.
+- Embedding-model and OCR setup can make first startup or ingestion slow.
+- The quality of answers depends on available domain PDFs and policy packs.
+- Docker storage is needed for durable ChromaDB and uploaded-PDF persistence.
+- Live Groq output quality, model availability and external-provider failures
+  were not verified by this README update.
+- The README's documented 15 Nalpamaradi product chunks and 1,088 reference
+  chunks are generated-local values and may differ in a fresh installation.
+
+### Q5. Evaluation & Improvements
+
+The repository contains `tests/test_api.py`, `test_regressions.py`,
+`tests/test_package_structure.py`, `tests/test_policies.py`,
+`tests/test_system.py`, and `tests/test_api.py` contract/package coverage.
+Tests found in the source include FastAPI contract tests, policy validation,
+PDF/ingestion regressions, duplicate-hash behavior, hybrid retrieval ranking,
+admin-token authorization, PDF signature validation and API readiness failures.
+
+The test suite uses `unittest` and mocked pipelines for API contract checks,
+so passing tests have not been independently confirmed by running them in this
+README update. No benchmark dataset, automated retrieval accuracy metric,
+human fact-check score or published end-to-end result was verified.
+
+Potential improvements include:
+
+- Add end-to-end retrieval evaluation datasets with recall, precision and
+  citation accuracy.
+- Add a larger suite for real Chroma persistence and embedding behavior.
+- Add provenance and confidence scoring for individual retrieved claims.
+- Add automated policy and prompt regression tests across Healthcare,
+  Financial and Legal policy packs.
+- Add frontend component tests and API load/error-rate testing.
+- Define an explicit model and embedding upgrade/rollback strategy.
+- Add stronger telemetry for retrieval relevance, retry counts and generation
+  latency.
